@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { List, Map as MapIcon, MapPin, Plug, Volume2, Wallet, Wifi } from "lucide-react";
+import CafeDetailDrawer from "@/components/CafeDetailDrawer";
 import CafeFilterBar from "@/components/CafeFilterBar";
 import CafeMapDynamic from "@/components/CafeMapDynamic";
 import {
@@ -39,14 +40,13 @@ export default function CafeDirectory({ cafes }: CafeDirectoryProps) {
 
   const filteredCafes = useMemo(() => filterCafes(cafes, filters), [cafes, filters]);
 
-  const activeSelectedCafeId = useMemo(
+  const selectedCafe = useMemo(
     () =>
-      selectedCafeId && filteredCafes.some((cafe) => cafe.id === selectedCafeId)
-        ? selectedCafeId
-        : null,
+      selectedCafeId ? (filteredCafes.find((cafe) => cafe.id === selectedCafeId) ?? null) : null,
     [filteredCafes, selectedCafeId]
   );
 
+  const activeSelectedCafeId = selectedCafe?.id ?? null;
   const isFiltering = hasActiveFilters(filters);
 
   function updateUrlFilters(nextFilters: CafeFilters) {
@@ -230,6 +230,10 @@ export default function CafeDirectory({ cafes }: CafeDirectoryProps) {
             onSelectCafe={setSelectedCafeId}
             isVisible={mobileView === "map"}
           />
+
+          {selectedCafe ? (
+            <CafeDetailDrawer cafe={selectedCafe} onClose={() => setSelectedCafeId(null)} />
+          ) : null}
 
           {isFiltering && filteredCafes.length === 0 ? (
             <div className="pointer-events-none absolute inset-x-4 top-4 z-10 flex justify-center">
