@@ -1,4 +1,5 @@
 import type { User } from "@supabase/supabase-js";
+import { connection } from "next/server";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import type { UserRole } from "@/types/database";
 
@@ -24,6 +25,8 @@ export function deriveDisplayName(user: Pick<User, "email" | "user_metadata">): 
 }
 
 export async function getCurrentUser(): Promise<CurrentUserSummary | null> {
+  await connection();
+
   const supabase = await createServerSupabaseClient();
   const {
     data: { user },
