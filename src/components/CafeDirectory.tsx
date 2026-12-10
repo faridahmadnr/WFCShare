@@ -1,8 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
 import { List, Map as MapIcon, MapPin, Plug, Volume2, Wallet, Wifi } from "lucide-react";
+import CafeFilterBar from "@/components/CafeFilterBar";
 import CafeMapDynamic from "@/components/CafeMapDynamic";
+import {
+  EMPTY_FILTERS,
+  filterCafes,
+  hasActiveFilters,
+  parseFiltersFromSearchParams,
+  serializeFiltersToSearchParams,
+  type CafeFilters,
+} from "@/lib/cafe-filters";
 import {
   formatNoiseLabel,
   formatOutletLabel,
@@ -19,8 +29,36 @@ interface CafeDirectoryProps {
 }
 
 export default function CafeDirectory({ cafes }: CafeDirectoryProps) {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
   const [selectedCafeId, setSelectedCafeId] = useState<string | null>(null);
   const [mobileView, setMobileView] = useState<MobileView>("map");
+
+  const filters = useMemo(() => parseFiltersFromSearchParams(searchParams), [searchParams]);
+
+  const filteredCafes = useMemo(() => filterCafes(cafes, filters), [cafes, filters]);
+
+  const activeSelectedCafeId = useMemo(
+    () =>
+      selectedCafeId && filteredCafes.some((cafe) => cafe.id === selectedCafeId)
+        ? selectedCafeId
+        : null,
+    [filteredCafes, selectedCafeId]
+  );
+
+  const isFiltering = hasActiveFilters(filters);
+
+  function updateUrlFilters(nextFilters: CafeFilters) {
+    const query = serializeFiltersToSearchParams(nextFilters).toString();
+    const nextUrl = query ? `${pathname}?${query}` : pathname;
+    window.history.replaceState(null, "", nextUrl);
+  }
+
+  function handleResetFilters() {
+    updateUrlFilters(EMPTY_FILTERS);
+    setSelectedCafeId(null);
+  }
 
   function handleSelectFromList(cafeId: string) {
     setSelectedCafeId(cafeId);
@@ -35,7 +73,9 @@ export default function CafeDirectory({ cafes }: CafeDirectoryProps) {
             {APP_NAME}
           </h1>
           <p className="truncate text-xs text-muted">
-            Direktori WFC Yogyakarta · {cafes.length} kafe
+            {isFiltering
+              ? `${filteredCafes.length} dari ${cafes.length} kafe di Yogyakarta`
+              : `Direktori WFC Yogyakarta · ${cafes.length} kafe`}
           </p>
         </div>
 
@@ -77,6 +117,8 @@ export default function CafeDirectory({ cafes }: CafeDirectoryProps) {
         </div>
       </header>
 
+      <CafeFilterBar filters={filters} onChange={updateUrlFilters} onReset={handleResetFilters} />
+
       <div className="relative flex min-h-0 flex-1 flex-col md:flex-row">
         <aside
           aria-label="Daftar kafe"
@@ -84,14 +126,27 @@ export default function CafeDirectory({ cafes }: CafeDirectoryProps) {
             mobileView === "list" ? "flex flex-1" : "hidden"
           } min-h-0 flex-col overflow-y-auto bg-background md:flex md:w-[390px] md:flex-none md:border-r md:border-border lg:w-[430px]`}
         >
-          {cafes.length === 0 ? (
-            <div className="flex flex-1 items-center justify-center p-6 text-center text-sm text-muted">
-              Belum ada kafe yang disetujui untuk ditampilkan.
+          {filteredCafes.length === 0 ? (
+            <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
+              <p className="text-sm text-muted">
+                {isFiltering
+                  ? "Tidak ada kafe yang sesuai kombinasi filter ini."
+                  : "Belum ada kafe yang disetujui untuk ditampilkan."}
+              </p>
+              {isFiltering ? (
+                <button
+                  type="button"
+                  onClick={handleResetFilters}
+                  className="rounded-[8px] border border-border bg-surface px-3.5 py-2 text-xs font-medium text-foreground transition-colors duration-150 hover:bg-surface-subtle"
+                >
+                  Reset filter
+                </button>
+              ) : null}
             </div>
           ) : (
             <ul className="space-y-2.5 p-3 md:p-4">
-              {cafes.map((cafe) => {
-                const isSelected = cafe.id === selectedCafeId;
+              {filteredCafes.map((cafe) => {
+                const isSelected = cafe.id === activeSelectedCafeId;
                 return (
                   <li key={cafe.id}>
                     <button
@@ -170,11 +225,26 @@ export default function CafeDirectory({ cafes }: CafeDirectoryProps) {
           } relative min-h-0 md:block md:flex-1`}
         >
           <CafeMapDynamic
-            cafes={cafes}
-            selectedCafeId={selectedCafeId}
+            cafes={filteredCafes}
+            selectedCafeId={activeSelectedCafeId}
             onSelectCafe={setSelectedCafeId}
             isVisible={mobileView === "map"}
           />
+
+          {isFiltering && filteredCafes.length === 0 ? (
+            <div className="pointer-events-none absolute inset-x-4 top-4 z-10 flex justify-center">
+              <div className="pointer-events-auto flex items-center gap-3 rounded-[10px] border border-border bg-surface px-4 py-2.5 text-xs shadow-sm">
+                <span className="text-muted">Tidak ada kafe yang cocok dengan filter ini.</span>
+                <button
+                  type="button"
+                  onClick={handleResetFilters}
+                  className="font-medium text-accent hover:underline"
+                >
+                  Reset
+                </button>
+              </div>
+            </div>
+          ) : null}
         </section>
       </div>
     </div>

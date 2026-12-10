@@ -13,6 +13,7 @@ function DirectoryFallback() {
           <p className="text-xs text-muted">Memuat data kafe Yogyakarta...</p>
         </div>
       </header>
+      <div className="h-[57px] shrink-0 border-b border-border bg-surface" />
       <div className="flex min-h-0 flex-1 flex-col md:flex-row">
         <div className="hidden w-[390px] shrink-0 border-r border-border bg-background p-4 md:block lg:w-[430px]" />
         <div className="flex flex-1 items-center justify-center bg-surface-subtle text-sm text-muted">
