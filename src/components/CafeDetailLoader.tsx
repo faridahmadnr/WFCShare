@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
+import AuthButton from "@/components/AuthButton";
 import CafeSpecSheet from "@/components/CafeSpecSheet";
+import { getCurrentUser } from "@/lib/auth";
 import { getApprovedCafeById } from "@/lib/cafes";
 import { APP_NAME } from "@/lib/config";
 
@@ -11,7 +13,7 @@ interface CafeDetailLoaderProps {
 
 export default async function CafeDetailLoader({ params }: CafeDetailLoaderProps) {
   const { id } = await params;
-  const cafe = await getApprovedCafeById(id);
+  const [cafe, currentUser] = await Promise.all([getApprovedCafeById(id), getCurrentUser()]);
 
   if (!cafe) {
     notFound();
@@ -20,7 +22,7 @@ export default async function CafeDetailLoader({ params }: CafeDetailLoaderProps
   return (
     <div className="min-h-dvh bg-background">
       <header className="border-b border-border bg-surface px-4 py-3 md:px-6">
-        <div className="mx-auto flex max-w-2xl items-center justify-between gap-4">
+        <div className="mx-auto flex max-w-2xl items-center justify-between gap-3">
           <Link
             href="/"
             className="inline-flex items-center gap-1.5 text-sm font-medium text-foreground transition-opacity duration-150 hover:opacity-75"
@@ -28,7 +30,12 @@ export default async function CafeDetailLoader({ params }: CafeDetailLoaderProps
             <ArrowLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
             Kembali ke peta
           </Link>
-          <span className="font-serif text-base font-semibold text-foreground">{APP_NAME}</span>
+          <div className="flex items-center gap-3">
+            <span className="hidden font-serif text-base font-semibold text-foreground sm:inline">
+              {APP_NAME}
+            </span>
+            <AuthButton currentUser={currentUser} />
+          </div>
         </div>
       </header>
 
