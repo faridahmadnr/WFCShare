@@ -2,10 +2,12 @@
 
 import { useMemo, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import { List, Map as MapIcon, MapPin, Plug, Volume2, Wallet, Wifi } from "lucide-react";
+import { List, Map as MapIcon, MapPin, Plug, Volume2, Wallet, Wifi, X } from "lucide-react";
+import AuthButton from "@/components/AuthButton";
 import CafeDetailDrawer from "@/components/CafeDetailDrawer";
 import CafeFilterBar from "@/components/CafeFilterBar";
 import CafeMapDynamic from "@/components/CafeMapDynamic";
+import type { CurrentUserSummary } from "@/lib/auth";
 import {
   EMPTY_FILTERS,
   filterCafes,
@@ -27,14 +29,17 @@ type MobileView = "map" | "list";
 
 interface CafeDirectoryProps {
   cafes: readonly CafeSpecRow[];
+  currentUser: CurrentUserSummary | null;
 }
 
-export default function CafeDirectory({ cafes }: CafeDirectoryProps) {
+export default function CafeDirectory({ cafes, currentUser }: CafeDirectoryProps) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
   const [selectedCafeId, setSelectedCafeId] = useState<string | null>(null);
   const [mobileView, setMobileView] = useState<MobileView>("map");
+
+  const authError = searchParams.get("auth_error");
 
   const filters = useMemo(() => parseFiltersFromSearchParams(searchParams), [searchParams]);
 
@@ -55,6 +60,13 @@ export default function CafeDirectory({ cafes }: CafeDirectoryProps) {
     window.history.replaceState(null, "", nextUrl);
   }
 
+  function handleDismissAuthError() {
+    const nextParams = new URLSearchParams(searchParams.toString());
+    nextParams.delete("auth_error");
+    const query = nextParams.toString();
+    window.history.replaceState(null, "", query ? `${pathname}?${query}` : pathname);
+  }
+
   function handleResetFilters() {
     updateUrlFilters(EMPTY_FILTERS);
     setSelectedCafeId(null);
@@ -67,7 +79,7 @@ export default function CafeDirectory({ cafes }: CafeDirectoryProps) {
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-background">
-      <header className="flex shrink-0 items-center justify-between gap-3 border-b border-border bg-surface px-4 py-3 md:px-6">
+      <header className="flex shrink-0 items-center justify-between gap-2 border-b border-border bg-surface px-4 py-3 md:gap-4 md:px-6">
         <div className="min-w-0">
           <h1 className="font-serif text-xl font-semibold tracking-tight text-foreground md:text-2xl">
             {APP_NAME}
@@ -79,45 +91,62 @@ export default function CafeDirectory({ cafes }: CafeDirectoryProps) {
           </p>
         </div>
 
-        <p className="hidden text-xs font-medium tracking-[0.12em] text-muted uppercase md:block">
-          Yogyakarta
-        </p>
+        <div className="flex shrink-0 items-center gap-2 md:gap-3">
+          <div
+            role="group"
+            aria-label="Pilih tampilan"
+            className="inline-flex shrink-0 rounded-[10px] border border-border bg-surface-subtle p-0.5 md:hidden"
+          >
+            <button
+              type="button"
+              aria-pressed={mobileView === "map"}
+              onClick={() => setMobileView("map")}
+              className={`inline-flex min-h-[36px] items-center gap-1 rounded-[8px] px-2.5 text-xs font-medium transition-colors duration-150 ${
+                mobileView === "map"
+                  ? "bg-accent text-accent-foreground"
+                  : "text-muted hover:text-foreground"
+              }`}
+            >
+              <MapIcon className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+              Peta
+            </button>
+            <button
+              type="button"
+              aria-pressed={mobileView === "list"}
+              onClick={() => setMobileView("list")}
+              className={`inline-flex min-h-[36px] items-center gap-1 rounded-[8px] px-2.5 text-xs font-medium transition-colors duration-150 ${
+                mobileView === "list"
+                  ? "bg-accent text-accent-foreground"
+                  : "text-muted hover:text-foreground"
+              }`}
+            >
+              <List className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+              Daftar
+            </button>
+          </div>
 
-        <div
-          role="group"
-          aria-label="Pilih tampilan"
-          className="inline-flex shrink-0 rounded-[10px] border border-border bg-surface-subtle p-0.5 md:hidden"
-        >
-          <button
-            type="button"
-            aria-pressed={mobileView === "map"}
-            onClick={() => setMobileView("map")}
-            className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-[8px] px-3 text-xs font-medium transition-colors duration-150 ${
-              mobileView === "map"
-                ? "bg-accent text-accent-foreground"
-                : "text-muted hover:text-foreground"
-            }`}
-          >
-            <MapIcon className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-            Peta
-          </button>
-          <button
-            type="button"
-            aria-pressed={mobileView === "list"}
-            onClick={() => setMobileView("list")}
-            className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-[8px] px-3 text-xs font-medium transition-colors duration-150 ${
-              mobileView === "list"
-                ? "bg-accent text-accent-foreground"
-                : "text-muted hover:text-foreground"
-            }`}
-          >
-            <List className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-            Daftar
-          </button>
+          <AuthButton currentUser={currentUser} />
         </div>
       </header>
 
       <CafeFilterBar filters={filters} onChange={updateUrlFilters} onReset={handleResetFilters} />
+
+      {authError ? (
+        <div
+          role="alert"
+          className="flex shrink-0 items-center justify-between gap-3 border-b border-border bg-surface-subtle px-4 py-2 text-xs text-foreground md:px-6"
+        >
+          <span>Login Google gagal diselesaikan. Silakan coba lagi.</span>
+          <button
+            type="button"
+            onClick={handleDismissAuthError}
+            aria-label="Tutup pesan error login"
+            className="rounded p-1 text-muted hover:text-foreground"
+          >
+            <X className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+          </button>
+        </div>
+      ) : null}
 
       <div className="relative flex min-h-0 flex-1 flex-col md:flex-row">
         <aside
