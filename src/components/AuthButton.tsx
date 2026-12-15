@@ -22,7 +22,8 @@ export default function AuthButton({ currentUser }: AuthButtonProps) {
     try {
       const supabase = createBrowserSupabaseClient();
       const nextPath = `${window.location.pathname}${window.location.search}`;
-      const redirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath)}`;
+      document.cookie = `wfc_auth_next=${encodeURIComponent(nextPath)}; path=/; max-age=600; SameSite=Lax`;
+      const redirectTo = `${window.location.origin}/auth/callback`;
 
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
