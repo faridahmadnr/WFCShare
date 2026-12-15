@@ -11,17 +11,22 @@ const DEFAULT_ZOOM = 13;
 const SELECTED_ZOOM = 15;
 
 function createPinIcon(isSelected: boolean): L.DivIcon {
-  const size = isSelected ? 22 : 14;
-  const fill = isSelected ? "var(--accent)" : "var(--foreground)";
-  const ring = isSelected
-    ? "0 0 0 4px color-mix(in srgb, var(--accent) 25%, transparent)"
-    : "0 1px 4px rgb(0 0 0 / 0.25)";
+  const size = isSelected ? 36 : 28;
+  const iconSize = isSelected ? 17 : 14;
+  const bg = isSelected ? "var(--accent)" : "var(--surface)";
+  const fg = isSelected ? "var(--accent-foreground)" : "var(--foreground)";
+  const border = isSelected ? "2px solid #faf8f5" : "1.5px solid var(--foreground)";
+  const shadow = isSelected
+    ? "0 0 0 4px color-mix(in srgb, var(--accent) 25%, transparent), 0 4px 10px rgb(28 27 25 / 0.22)"
+    : "0 2px 6px rgb(28 27 25 / 0.18)";
+
+  const coffeeSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="${iconSize}" height="${iconSize}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/></svg>`;
 
   return L.divIcon({
     className: "wfc-map-pin",
     iconSize: [size, size],
     iconAnchor: [size / 2, size / 2],
-    html: `<span style="display:block;width:${size}px;height:${size}px;border-radius:9999px;background:${fill};border:2.5px solid #faf8f5;box-shadow:${ring};transition:transform 150ms ease;"></span>`,
+    html: `<span style="display:flex;align-items:center;justify-content:center;width:${size}px;height:${size}px;border-radius:9999px;background:${bg};color:${fg};border:${border};box-shadow:${shadow};transition:transform 150ms ease;">${coffeeSvg}</span>`,
   });
 }
 
@@ -101,7 +106,7 @@ export default function CafeMap({ cafes, selectedCafeId, onSelectCafe, isVisible
               click: () => onSelectCafe(cafe.id),
             }}
           >
-            <Tooltip direction="top" offset={[0, -8]}>
+            <Tooltip direction="top" offset={[0, -16]}>
               {cafe.name}
             </Tooltip>
           </Marker>
