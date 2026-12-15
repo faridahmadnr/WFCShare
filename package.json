@@ -11,7 +11,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "seed": "tsx --env-file=.env.local src/db/seed.ts",
-    "db:verify": "tsx --env-file=.env.local src/db/verify.ts"
+    "db:verify": "tsx --env-file=.env.local src/db/verify.ts",
+    "test": "tsx --test src/lib/*.test.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
