@@ -13,7 +13,9 @@ const SELECTED_ZOOM = 15;
 function createPinIcon(isSelected: boolean): L.DivIcon {
   const size = isSelected ? 22 : 14;
   const fill = isSelected ? "var(--accent)" : "var(--foreground)";
-  const ring = isSelected ? "0 0 0 4px rgb(63 91 69 / 0.25)" : "0 1px 4px rgb(0 0 0 / 0.25)";
+  const ring = isSelected
+    ? "0 0 0 4px color-mix(in srgb, var(--accent) 25%, transparent)"
+    : "0 1px 4px rgb(0 0 0 / 0.25)";
 
   return L.divIcon({
     className: "wfc-map-pin",
