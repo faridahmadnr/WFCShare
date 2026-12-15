@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { ArrowLeft } from "lucide-react";
 import AuthButton from "@/components/AuthButton";
 import CafeSpecSheet from "@/components/CafeSpecSheet";
@@ -12,6 +13,7 @@ interface CafeDetailLoaderProps {
 }
 
 export default async function CafeDetailLoader({ params }: CafeDetailLoaderProps) {
+  await connection();
   const { id } = await params;
   const [cafe, currentUser] = await Promise.all([getApprovedCafeById(id), getCurrentUser()]);
 
