@@ -161,6 +161,16 @@ export type Database = {
       };
     };
     Functions: {
+      check_cafe_duplicate: {
+        Args: {
+          p_place_key: string;
+        };
+        Returns: {
+          is_duplicate: boolean;
+          existing_status: CafeStatus;
+          existing_name: string | null;
+        }[];
+      };
       is_admin: {
         Args: Record<string, never>;
         Returns: boolean;
