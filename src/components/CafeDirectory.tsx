@@ -1,8 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import { List, Map as MapIcon, MapPin, Plug, Volume2, Wallet, Wifi, X } from "lucide-react";
+import { List, Map as MapIcon, MapPin, Plug, Plus, Volume2, Wallet, Wifi, X } from "lucide-react";
 import AuthButton from "@/components/AuthButton";
 import CafeDetailDrawer from "@/components/CafeDetailDrawer";
 import CafeFilterBar from "@/components/CafeFilterBar";
@@ -124,6 +125,15 @@ export default function CafeDirectory({ cafes, currentUser }: CafeDirectoryProps
               Daftar
             </button>
           </div>
+
+          <Link
+            href="/tambah"
+            aria-label="Tambah kafe"
+            className="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-[8px] bg-accent px-2.5 text-xs font-medium text-accent-foreground transition-opacity duration-150 hover:opacity-90 sm:px-3"
+          >
+            <Plus className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
+            <span className="hidden sm:inline">Tambah kafe</span>
+          </Link>
 
           <AuthButton currentUser={currentUser} />
         </div>
