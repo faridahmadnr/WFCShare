@@ -22,6 +22,7 @@ export type CafeRow = {
   google_place_key: string;
   maps_url: string;
   status: CafeStatus;
+  rejection_reason: string | null;
   submitted_by: string;
   last_confirmed_at: string;
   created_at: string;
@@ -47,6 +48,7 @@ export type CafeSpecRow = {
   google_place_key: string;
   maps_url: string;
   status: CafeStatus;
+  rejection_reason: string | null;
   submitted_by: string;
   last_confirmed_at: string;
   created_at: string;
@@ -87,6 +89,7 @@ export type Database = {
           google_place_key: string;
           maps_url: string;
           status?: CafeStatus;
+          rejection_reason?: string | null;
           submitted_by: string;
           last_confirmed_at?: string;
           created_at?: string;
@@ -100,6 +103,7 @@ export type Database = {
           google_place_key?: string;
           maps_url?: string;
           status?: CafeStatus;
+          rejection_reason?: string | null;
           submitted_by?: string;
           last_confirmed_at?: string;
           created_at?: string;
