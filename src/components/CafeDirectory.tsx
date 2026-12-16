@@ -3,7 +3,18 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import { List, Map as MapIcon, MapPin, Plug, Plus, Volume2, Wallet, Wifi, X } from "lucide-react";
+import {
+  List,
+  Map as MapIcon,
+  MapPin,
+  Plug,
+  Plus,
+  Shield,
+  Volume2,
+  Wallet,
+  Wifi,
+  X,
+} from "lucide-react";
 import AuthButton from "@/components/AuthButton";
 import CafeDetailDrawer from "@/components/CafeDetailDrawer";
 import CafeFilterBar from "@/components/CafeFilterBar";
@@ -41,6 +52,7 @@ export default function CafeDirectory({ cafes, currentUser }: CafeDirectoryProps
   const [mobileView, setMobileView] = useState<MobileView>("map");
 
   const authError = searchParams.get("auth_error");
+  const adminDenied = searchParams.get("admin_denied");
 
   const filters = useMemo(() => parseFiltersFromSearchParams(searchParams), [searchParams]);
 
@@ -61,9 +73,9 @@ export default function CafeDirectory({ cafes, currentUser }: CafeDirectoryProps
     window.history.replaceState(null, "", nextUrl);
   }
 
-  function handleDismissAuthError() {
+  function dismissQueryParam(param: "auth_error" | "admin_denied") {
     const nextParams = new URLSearchParams(searchParams.toString());
-    nextParams.delete("auth_error");
+    nextParams.delete(param);
     const query = nextParams.toString();
     window.history.replaceState(null, "", query ? `${pathname}?${query}` : pathname);
   }
@@ -126,6 +138,17 @@ export default function CafeDirectory({ cafes, currentUser }: CafeDirectoryProps
             </button>
           </div>
 
+          {currentUser?.role === "admin" ? (
+            <Link
+              href="/admin"
+              aria-label="Dashboard admin"
+              className="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-[8px] border border-border bg-background px-2.5 text-xs font-medium text-foreground transition-colors duration-150 hover:bg-surface-subtle sm:px-3"
+            >
+              <Shield className="h-3.5 w-3.5 text-accent" strokeWidth={1.75} aria-hidden="true" />
+              <span className="hidden sm:inline">Admin</span>
+            </Link>
+          ) : null}
+
           <Link
             href="/tambah"
             aria-label="Tambah kafe"
@@ -149,8 +172,25 @@ export default function CafeDirectory({ cafes, currentUser }: CafeDirectoryProps
           <span>Login Google gagal diselesaikan. Silakan coba lagi.</span>
           <button
             type="button"
-            onClick={handleDismissAuthError}
+            onClick={() => dismissQueryParam("auth_error")}
             aria-label="Tutup pesan error login"
+            className="rounded p-1 text-muted hover:text-foreground"
+          >
+            <X className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+          </button>
+        </div>
+      ) : null}
+
+      {adminDenied ? (
+        <div
+          role="alert"
+          className="flex shrink-0 items-center justify-between gap-3 border-b border-border bg-surface-subtle px-4 py-2 text-xs text-foreground md:px-6"
+        >
+          <span>Akses ditolak: halaman admin hanya dapat dibuka oleh akun admin.</span>
+          <button
+            type="button"
+            onClick={() => dismissQueryParam("admin_denied")}
+            aria-label="Tutup pesan akses ditolak"
             className="rounded p-1 text-muted hover:text-foreground"
           >
             <X className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
